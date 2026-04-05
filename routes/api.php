@@ -1,19 +1,28 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\BookController;
+use App\Http\Controllers\Api\AuthController;
 
-Route::apiResource('/books', BookController::class);
+// =====================
+// PUBLIC ROUTES
+// =====================
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::get('/ping', fn() => response()->json(['message' => 'pong']));
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// =====================
+// PROTECTED ROUTES (JWT)
+// =====================
+Route::middleware('auth:api')->group(function () {
 
-Route::get('/ping', function () {
-    return response()->json(['message' => 'pong']);
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    //Semua buku harus login
+    Route::apiResource('/books', BookController::class);
+
+    //Semua product harus login
+    Route::apiResource('/products', ProductController::class);
 });
-
-// Daftarkan semua route resource untuk product
-Route::apiResource('/products', ProductController::class);
